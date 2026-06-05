@@ -177,11 +177,7 @@ def answer_question(question, pinecone_api_key, groq_api_key, history):
 
 
 # ── Gradio UI ─────────────────────────────────────────────────────────────────
-with gr.Blocks(
-    title="Legal Document Q&A",
-    theme=gr.themes.Soft(primary_hue="slate"),
-    css=".header { text-align: center; padding: 20px 0 10px 0; }"
-) as demo:
+with gr.Blocks(title="Legal Document Q&A") as demo:
 
     gr.HTML("""
         <div class="header">
@@ -211,7 +207,7 @@ with gr.Blocks(
 
         with gr.Column(scale=2):
             gr.Markdown("### Ask Questions")
-            chatbot = gr.Chatbot(label="Conversation", height=450, bubble_full_width=False)
+            chatbot = gr.Chatbot(label="Conversation", height=450)
             with gr.Row():
                 question_input = gr.Textbox(
                     placeholder="e.g. What are the termination clauses?",
@@ -250,4 +246,5 @@ with gr.Blocks(
     )
 
 if __name__ == "__main__":
-    demo.launch(share=True)
+    port = int(os.environ.get("PORT", 5000))
+    demo.launch(server_name="0.0.0.0", server_port=port, share=False)

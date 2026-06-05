@@ -1,6 +1,6 @@
 # Legal Document Q&A — RAG System
 
-A Retrieval-Augmented Generation (RAG) system that lets you upload any legal contract or document and ask natural language questions about it. Built with Pinecone, Claude (Anthropic), and Gradio.
+A Retrieval-Augmented Generation (RAG) system that lets you upload any legal contract or document and ask natural language questions about it. Built with Pinecone, Groq, and Gradio.
 
 ---
 
@@ -9,7 +9,7 @@ A Retrieval-Augmented Generation (RAG) system that lets you upload any legal con
 - Upload any legal PDF (contracts, agreements, NDAs, terms of service)
 - Automatic text extraction, chunking, and vector indexing via Pinecone
 - Semantic search retrieves the most relevant document sections
-- Claude answers questions grounded strictly in the document
+- Groq LLM answers questions grounded strictly in the document
 - Clean Gradio chat interface with example questions
 - No hallucinations — answers are sourced from the document only
 
@@ -20,7 +20,7 @@ A Retrieval-Augmented Generation (RAG) system that lets you upload any legal con
 | Component | Technology |
 |-----------|-----------|
 | Embeddings + Vector DB | Pinecone (multilingual-e5-large) |
-| LLM | Anthropic Claude (claude-sonnet-4) |
+| LLM | Groq (llama-3.3-70b-versatile) |
 | Frontend | Gradio |
 | PDF Parsing | pypdf |
 | Language | Python 3.10+ |
@@ -42,14 +42,14 @@ pip install -r requirements.txt
 
 ### 3. Get API Keys
 - **Pinecone**: Sign up at [pinecone.io](https://pinecone.io) — free tier available
-- **Anthropic**: Get your key at [console.anthropic.com](https://console.anthropic.com)
+- **Groq**: Get your key at [console.groq.com](https://console.groq.com)
 
 ### 4. Run the app
 ```bash
 python app.py
 ```
 
-The app will launch in your browser. Enter your API keys in the UI — no `.env` file needed.
+The app will launch at `http://0.0.0.0:7860`. Enter your API keys in the UI — no `.env` file needed.
 
 ---
 
@@ -74,7 +74,7 @@ Vector Storage (Pinecone Index)
 User Question → Embed Query → Retrieve Top-5 Chunks
     │
     ▼
-Claude generates answer grounded in retrieved context
+Groq generates answer grounded in retrieved context
     │
     ▼
 Answer displayed in Gradio chat
@@ -100,6 +100,33 @@ legal-rag/
 - "Does this agreement include a non-compete clause?"
 - "What jurisdiction governs this contract?"
 - "What are the penalties for breach of contract?"
+
+---
+
+## Deploy to HuggingFace Spaces
+
+1. Install the HuggingFace CLI:
+```bash
+pip install huggingface-hub
+huggingface-cli login
+```
+
+2. Create a new Space:
+```bash
+huggingface-cli repo create legal-rag --type space --sdk gradio
+```
+
+3. Clone the Space and push your code:
+```bash
+git clone https://huggingface.co/spaces/YOUR_USERNAME/legal-rag
+cd legal-rag
+# Copy your app.py, requirements.txt, and README.md here
+git add .
+git commit -m "Initial RAG app"
+git push
+```
+
+Your app will be live at `https://huggingface.co/spaces/YOUR_USERNAME/legal-rag`
 
 ---
 
