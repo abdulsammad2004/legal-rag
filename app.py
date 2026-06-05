@@ -156,7 +156,9 @@ def answer_question(question, pinecone_api_key, groq_api_key, history):
     if not question.strip():
         return history, ""
     if not current_doc_id["value"]:
-        return history + [[question, "Please upload and process a document first."]], ""
+        history.append({"role": "user", "content": question})
+        history.append({"role": "assistant", "content": "Please upload and process a document first."})
+        return history, ""
 
     os.environ["PINECONE_API_KEY"] = pinecone_api_key.strip()
     os.environ["GROQ_API_KEY"] = groq_api_key.strip()
@@ -171,7 +173,9 @@ def answer_question(question, pinecone_api_key, groq_api_key, history):
     except Exception as e:
         answer = f"Error: {str(e)}"
 
-    return history + [[question, answer]], ""
+    history.append({"role": "user", "content": question})
+    history.append({"role": "assistant", "content": answer})
+    return history, ""
 
 
 # ── Gradio UI ─────────────────────────────────────────────────────────────────
