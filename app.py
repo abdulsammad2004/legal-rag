@@ -1,3 +1,4 @@
+
 import os
 import gradio as gr
 from pypdf import PdfReader
@@ -20,7 +21,7 @@ def get_pinecone_client():
 
 INDEX_NAME = "legal-rag"
 EMBED_MODEL = "multilingual-e5-large"
-GROQ_MODEL = "llama-3.3-70b-versatile"  # Latest fast Groq model
+GROQ_MODEL = "llama-3.3-70b-versatile"
 CHUNK_SIZE = 500
 CHUNK_OVERLAP = 50
 
@@ -90,7 +91,6 @@ def retrieve_context(pc: Pinecone, query: str, doc_id: str, top_k: int = 5) -> l
 def generate_answer(query: str, context_chunks: list) -> str:
     context = "\n\n---\n\n".join(context_chunks)
     client = get_groq_client()
-
     response = client.chat.completions.create(
         model=GROQ_MODEL,
         messages=[
@@ -156,8 +156,7 @@ def answer_question(question, pinecone_api_key, groq_api_key, history):
     if not question.strip():
         return history, ""
     if not current_doc_id["value"]:
-        history.append((question, "Please upload and process a document first."))
-        return history, ""
+        return history + [[question, "Please upload and process a document first."]], ""
 
     os.environ["PINECONE_API_KEY"] = pinecone_api_key.strip()
     os.environ["GROQ_API_KEY"] = groq_api_key.strip()
@@ -169,11 +168,10 @@ def answer_question(question, pinecone_api_key, groq_api_key, history):
             answer = "No relevant content found in the document for this question."
         else:
             answer = generate_answer(question, context_chunks)
-        history.append((question, answer))
     except Exception as e:
-        history.append((question, f"Error: {str(e)}"))
+        answer = f"Error: {str(e)}"
 
-    return history, ""
+    return history + [[question, answer]], ""
 
 
 # ── Gradio UI ─────────────────────────────────────────────────────────────────
